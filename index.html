@@ -1,12 +1,138 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="print">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project in progress</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Twin Process Inks</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="skin.css">
 </head>
 <body>
-  <h1>Project in progress</h1>
-  <p>The playable version will appear here.</p>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="swarm" aria-hidden="true"></canvas>
+<header class="bar">
+  <p class="logo">Skin Twin</p>
+  <div class="row" style="margin:0"><button class="btn btn-secondary btn-sm" id="savedBtn" type="button" aria-haspopup="dialog" hidden>Saved routine</button><button class="btn btn-secondary btn-sm" id="updateBtn" type="button" hidden>Update twin</button><button class="btn btn-ghost btn-sm" id="restart" type="button">Start over</button></div>
+</header>
+<main id="main" tabindex="-1">
+
+<section id="s-scan" class="hero" aria-labelledby="h-scan">
+  <h1 id="h-scan">Scan your skin</h1>
+  <p class="sub">a living map of your skin</p>
+  <div class="viewer frame" id="viewer">
+    <video id="video" playsinline muted hidden aria-label="Live selfie preview"></video>
+    <canvas id="shot" hidden role="img" aria-label="Your photo being redrawn as colour dithers"></canvas>
+    <div class="guide" id="guide" hidden aria-hidden="true"></div>
+    <div class="viewer-empty"><p id="camMsg">Camera is off.</p><button class="btn btn-primary" id="camStart" type="button">Open camera</button></div>
+  </div>
+  <p class="progress" id="progress" role="status"></p>
+  <div class="row center" id="scanActions">
+    <button class="btn btn-primary" id="capture" type="button" hidden>Capture my skin</button>
+    <label class="btn btn-secondary filebtn touch-only">Take a photo<input type="file" id="takePic" accept="image/*" capture="user" class="sr-only"></label>
+    <label class="btn btn-secondary filebtn">Upload a photo<input type="file" id="upload" accept="image/*" class="sr-only"></label>
+  </div>
+  <p class="hint">Your photo is read in this browser. It is not uploaded or saved.</p>
+  
+</section>
+
+<section id="s-twin" hidden aria-labelledby="h-twin">
+  <h1 class="sr-only" id="h-twin">Your skin twin</h1>
+  <div class="story">
+    <div class="left">
+      <div class="controls factors" role="region" aria-label="External and internal factors" tabindex="-1">
+        <button class="btn btn-secondary btn-sm skip-story" type="button" id="toStory">Go to the story</button>
+        <datalist id="catalog"></datalist>
+        <section aria-labelledby="h-out">
+          <h2 class="plain" id="h-out">External</h2>
+          <div class="placepick" id="placePick">
+            <div class="placebar"><input class="input" id="placeQ" type="search" autocomplete="off" aria-label="Place: pick from the list or type a city" placeholder="Type a city" aria-controls="placeList"><button class="btn btn-secondary" id="locate" type="button" aria-label="Use my location" title="Use my location"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M21 3 14 21l-3.5-7.5L3 10z" stroke-linejoin="round"/></svg></button></div>
+            <ul class="results" id="placeList" aria-label="Places" hidden></ul>
+            <select id="place" hidden></select>
+          </div>
+          <p class="hint" id="wxSource" role="status"></p>
+          <div id="envControls"></div>
+          <div id="sunControls"></div>
+        </section>
+        <section aria-labelledby="h-in">
+          <h2 class="plain" id="h-in">Internal</h2>
+          
+          
+          <p class="label" id="h-types">Skin type</p>
+          <div class="chips" id="types" role="group" aria-labelledby="h-types"></div>
+          <div class="ecz"></div>
+          <div id="innerControls"></div>
+        </section>
+        <div class="foodbar">
+          <h3 class="label" id="h-food2">Food</h3>
+          <div class="chips" id="foodLive" role="group" aria-labelledby="h-food2"></div>
+        </div>
+        <div class="timeline" role="group" aria-label="Age">
+          <div class="tl-head"><label for="when">Age</label><output id="whenOut" for="when"></output></div>
+          <svg id="spark" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
+          <input class="range" type="range" id="when" min="24" max="75" value="24">
+          <div class="tl-ruler" id="ruler" aria-hidden="true"></div>
+          <p class="legend" aria-hidden="true" hidden><span class="k k-sc">Barrier</span><span class="k k-epi">Epidermis</span><span class="k k-der">Dermis</span><span class="k k-hyp">Hypodermis</span></p>
+        </div>
+        </div>
+      <div class="controls" role="region" aria-label="Routine" tabindex="-1">
+        <section>
+          <div class="dock" role="group" aria-labelledby="h-dock"><h2 class="plain" id="h-dock">Routine</h2><div class="sets" id="sets"></div><div class="finder dockfind"><div class="findrow"><div class="searchline"><input class="input" id="dockQ" type="search" autocomplete="off" aria-label="Add a product: search by brand or name" placeholder="Add a product…" aria-controls="dockResults"><label class="btn btn-secondary filebtn shot-up touch-only" title="Take a photo of a product"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="sr-only">Take a photo of a product</span><input type="file" id="dockCam" accept="image/*" capture="environment" class="sr-only"></label><label class="btn btn-secondary filebtn shot-up" title="Add a product from a photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg><span class="sr-only">Add a product from a photo</span><input type="file" id="dockShots" accept="image/*" multiple class="sr-only"></label></div><button class="dock-browse" type="button" data-browse>Browse <span data-total>all</span> products</button></div><ul class="results" id="dockResults" aria-label="Matching products" hidden></ul><input type="file" id="rowShot" accept="image/*" hidden><ul class="drafts" id="dockDrafts" aria-label="Product photos waiting to be added"></ul><p class="hint" id="dockMsg" role="status"></p></div><ol id="dock"></ol><button class="dock-browse dock-clear" type="button" id="dockClear" hidden>Remove all products</button></div>
+          <p class="why sr-only" id="why" role="status"></p>
+        </section>
+      </div>
+      <div class="figure">
+        <nav class="rail" id="rail" aria-label="Story chapters" hidden></nav>
+        <p id="stageTitle" class="stage-title"></p>
+        <div class="plate">
+      <canvas id="block" tabindex="0" role="application" aria-roledescription="skin model" aria-label="Skin cross-section" aria-describedby="blockHelp"></canvas>
+      <button class="btn btn-ghost explode" id="explode" hidden aria-pressed="false" aria-label="Separate layers" title="Separate layers" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3 21 8l-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></button>
+      <div class="layerpick" id="layerpick" role="group" aria-label="Focus one layer" hidden></div>
+      </div>
+        <p class="sr-only" id="blockHelp">Cross-section of skin. Drag or use arrow keys to turn it. The same values are also given as a table for screen readers.</p>
+        <ul class="scores" id="scores" aria-label="Layer scores now, out of 100"></ul>
+        <p class="sr-only" id="storyLive" role="status"></p>
+      </div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+  </div>
+
+  <section class="block-section" aria-labelledby="h-routine" hidden>
+    <h2 id="h-routine">Your routine, layer by layer</h2>
+    <p class="hint">Select a product to trace it in the model. Numbers show points it adds (+) or takes away (−) at the chosen age.</p>
+    <ol class="routine" id="routine"></ol>
+    <p class="browse"><button class="btn btn-primary" type="button" data-browse>Browse <span data-total>all</span> products with photos</button></p>
+    <div class="adder"><label class="field"><span class="label">New layer</span><select class="input" id="liveType"></select></label><label class="field"><span class="label">When</span><select class="input" id="liveWhen"><option>AM</option><option>PM</option><option value="Both">AM and PM</option></select></label><button class="btn btn-primary" id="liveAdd" type="button">Add to routine</button></div>
+  </section>
+  <hr class="endrule">
+  <p class="note twin-note">Illustrative prototype, not medical advice: scores come from hand-set rules, not clinical data.</p>
+  <div class="sr-only"><h2 id="h-table">Layer health as numbers</h2><table id="table" aria-labelledby="h-table"></table></div>
+</section>
+</main>
+<dialog id="saveddlg" class="catalog saved" aria-labelledby="h-saved">
+  <div class="cat-head"><h2 id="h-saved">Saved routines</h2><button class="btn btn-ghost" type="button" id="savedClose">Done</button></div>
+  <form class="findrow" id="saveForm"><input class="input" id="saveName" type="text" maxlength="40" autocomplete="off" aria-label="Name for this routine"><button class="btn btn-primary" type="submit">Save routine</button></form>
+  <p class="hint" id="saveMsg" role="status"></p>
+  <ul class="saved-list" id="savedList" aria-label="Saved routines"></ul>
+  <p class="hint">Saved in this browser only. Your photo is not saved.</p>
+</dialog>
+<dialog id="youdlg" class="catalog saved" aria-labelledby="h-you">
+  <div class="cat-head"><h2 id="h-you">Age and health data</h2><button class="btn btn-ghost" type="button" id="youClose">Done</button></div>
+  <div class="you-body">
+    <figure class="onion" id="onion" hidden><canvas id="print" role="img" aria-label="Your whole photo redrawn as colour dithers"></canvas><figcaption id="sheetNote"></figcaption></figure>
+    <label class="field"><span class="label">Your age</span><input class="input" id="age" type="number" min="18" max="70" value="24" inputmode="numeric" aria-describedby="ageErr"></label>
+    <p class="error" id="ageErr" role="alert" hidden>Enter an age from 18 to 70.</p>
+    <label class="btn btn-secondary filebtn">Import Apple Health or file<input type="file" id="health" accept=".zip,.xml,.csv,.json" class="sr-only"></label>
+    <p class="hint">In the iPhone Health app, tap your picture, then Export All Health Data. CSV or JSON with sleep, water or stress also works. Read in this browser, not uploaded.</p>
+    <p class="hint" id="healthMsg" role="status"></p>
+  </div>
+</dialog>
+<dialog id="catdlg" class="catalog" aria-labelledby="h-cat">
+  <div class="cat-head"><h2 id="h-cat">Product catalogue</h2><button class="btn btn-ghost" type="button" id="catClose">Done</button></div>
+  <div class="adder"><label class="field"><span class="label">Search brand or product</span><input class="input" id="catQ" type="search" autocomplete="off"></label><label class="field"><span class="label">Product type</span><select class="input" id="catType"></select></label><label class="field"><span class="label">When you add</span><select class="input" id="catWhen"><option value="">Suggested for the type</option><option>AM</option><option>PM</option><option value="Both">AM and PM</option></select></label></div>
+  <p class="hint" id="catCount"></p><p class="hint" id="catStatus" role="status"></p>
+  <ul class="cat-grid" id="catList"></ul>
+  <nav class="pages" id="catPages" aria-label="Catalogue pages" hidden></nav>
+  <p class="hint">Product names and photos come from <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer">Open Beauty Facts</a> contributors (database: ODbL; photos: CC BY-SA). The catalogue is crowd-sourced: some entries are missing, mistyped or filed under the wrong type. Skin effects are modelled by product type, not by each formula.</p>
+</dialog>
+<script src="face.js"></script><script src="onion.js"></script><script src="type.js"></script><script src="scene.js"></script><script src="art.js"></script><script src="riso.js"></script><script src="model.js"></script><script src="render.js"></script><script src="voice.js"></script><script src="overlay.js"></script><script src="apple.js"></script><script src="config.js"></script><script src="location.js"></script><script src="eczema.js"></script><script src="app.js"></script><script src="catalog.js"></script>
 </body>
 </html>
